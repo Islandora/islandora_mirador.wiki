@@ -1,1 +1,1 @@
-[[NOtes on developing more robust Mirador support in Drupal and Islandora]]
+[[Notes on developing more robust Mirador support in Drupal and Islandora]]
