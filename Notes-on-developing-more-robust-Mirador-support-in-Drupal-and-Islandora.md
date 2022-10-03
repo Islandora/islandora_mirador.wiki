@@ -38,7 +38,7 @@ import miradorTextOverlay from 'mirador-textoverlay';
 
 Check each plugin's README for precise instructions.
 
-Delete teh ```const config{}``` array declaration and the ```Mirador.viewer(config, [...])``` function call.
+Delete the ```const config{}``` array declaration and the ```Mirador.viewer(config, [...])``` function call.
 
 The config will live in your Drupal module's own Javascript file.
 
