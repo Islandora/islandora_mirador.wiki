@@ -9,7 +9,7 @@ I wil be creating issues in this project or other appropriate issue queues to re
 
 # Using Mirador in Drupal with plugins support
 
-Adapted from mirador-integratio-omeka and the fork at https://github.com/digitalutsc/mirador-integration-omeka by the Digital Text unit of University of Toronto Scarborough.
+Adapted from mirador-integration-omeka and the fork at https://github.com/digitalutsc/mirador-integration-omeka by the Digital Text unit of University of Toronto Scarborough.
 
 ## Why not fork?
 
@@ -49,13 +49,17 @@ The Mirador object needs to be attached to the window object so the Drupal-speci
 ```javascript
 window.Mirador = Mirador;
 ```
+#### Do the same for each plugin
 
-### Declare the plugins
+In Drupal you need to make the plugins referenceable by adding them to the window object:
 
+```javascript
+window.textOverlayPlugin = textOverlayPlugin;
+```
  
 ## Webpack configuration
 
-The only thing you may wish to change in the webpack config is to specify the 'production' directive:
+The only other thing you may wish to change in the webpack config is to specify the 'production' directive:
 
 in webpack/webpack.config.js, just before the last closing brace of the config array:
 
@@ -76,7 +80,7 @@ $ npm run webpack
 
 ### Webpack application splitting
 
-Webpack will split large React applications to improve loading performance. 
+By default, Webpack will split large React applications to improve loading performance. 
 
 A compiled Mirador app ends up looking like this:
 
@@ -85,34 +89,42 @@ mirador-integration/webpack $ ls dist
 0.main.js	2.main.js	4.main.js	6.main.js
 1.main.js	3.main.js	5.main.js	main.js
 ```
-A vanilla React app can find these chunks based on their having the same relative path as main.js. HOwever, since Drupal loads Javascript by attaching the .js files via the library service, we have to be explicit.
+A vanilla React app can find these chunks based on their having the same relative path as main.js. However, since Drupal loads Javascript by attaching the .js files via the library service, it will be easier if we just have one application source file to deal with.
 
-The folloowing is a working example with a development build of mirador-integration to show how you'd normally accomplish this in a Drupal module:
+For that we need the Webpack chunk plugin:
 
-** islandora_mirador/islandora_mirador.libraries.yml** :
-```yaml
-mirador:
-  version: 3.3.0
-  js:
-    js/dist/main.js: { }
-    js/dist/0.main.js: {  }
-    js/dist/1.main.js: {  }
-    js/dist/2.main.js: {  }
-    js/dist/3.main.js: {  }
-    js/dist/4.main.js: {  }
-    js/dist/5.main.js: {  }
-    js/dist/6.main.js: {  }
-viewer:
-  version: 1.x
-  js:
-    js/mirador_viewer.js: {preprocess: false}
-  css:
-    theme:
-      css/mirador.css: {}
-  dependencies:
-    - core/drupalSettings
-    - islandora_mirador/mirador
+Alter the webpack/webpack.config.js file to look like this:
+
+```javascript
+const path = require('path');
+const webpack = require('webpack');
+
+module.exports = {
+  entry: './src/index.js',
+  output: {
+    filename: 'main.js',
+    path: path.resolve(__dirname, 'dist'),
+  },
+  mode: 'production',
+  plugins: [
+    new webpack.optimize.LimitChunkCountPlugin({
+      maxChunks: 1,
+    }),
+  ],
+
+};
 ```
+
+Now you can compile a custom Mirador app to drop into your Drupal installation:
+
+```bash
+npm run webpack
+```
+
+The output file, called ```main.js``` will be in ```webpack/dist/```
+
+## Altering the Drupal libraries definitions 
+
 
 However, since we want to support an out-of-the-box experience for users who don't need to compile their own Mirador application, we must take advantage of the alter hook.
 
