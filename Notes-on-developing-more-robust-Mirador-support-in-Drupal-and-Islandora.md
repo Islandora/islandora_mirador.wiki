@@ -3,7 +3,7 @@ The following is a work in progress that represents my learning and documenting 
 - Custom builds or a remote app
 - Enabling and configuring Mirador plugins
 
-I wil be creating issues in this project or other appropriate issue queues to represent tasks to accomplish this.
+I will be creating issues in this project or other appropriate issue queues to represent tasks to accomplish this.
 
 ***
 
