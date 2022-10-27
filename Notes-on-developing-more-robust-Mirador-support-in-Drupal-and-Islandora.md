@@ -11,7 +11,7 @@ I will be creating issues in this project or other appropriate issue queues to r
 
 Adapted from mirador-integration-omeka and the fork at https://github.com/digitalutsc/mirador-integration-omeka by the Digital Text unit of University of Toronto Scarborough.
 
-## Why not fork?
+## Why rebuild?
 
 I'd like to have a way to keep up with releases of Mirador. As of version 2.x of Islandora, the Mirador module links to a CDN that serves a release candidate of Mirador 3.0.0 which is a few years old now.
 
@@ -33,14 +33,14 @@ npm install mirador-textoverlay
 In src/index.js, add the import statements for your plugins:
 
 ```javascript
-import miradorTextOverlay from 'mirador-textoverlay';
+import textOverlayPlugin from 'mirador-textoverlay/es';
 ```
 
 Check each plugin's README for precise instructions.
 
 Delete the ```const config{}``` array declaration and the ```Mirador.viewer(config, [...])``` function call.
 
-The config will live in your Drupal module's own Javascript file.
+The config is defined by the Islandora Mirador Drupal module, allowing plugins to modify the configuration.
 
 ### Make ```Mirador``` identifier accessible to Drupal
 
@@ -49,17 +49,19 @@ The Mirador object needs to be attached to the window object so the Drupal-speci
 ```javascript
 window.Mirador = Mirador;
 ```
-#### Do the same for each plugin
+#### Define the plugins array
 
 In Drupal you need to make the plugins referenceable by adding them to the window object:
 
 ```javascript
-window.textOverlayPlugin = textOverlayPlugin;
+window.miradorPlugins = [
+  ...miradorImageToolsPlugin,...textOverlayPlugin,
+];
 ```
- 
-## Webpack configuration
 
-The only other thing you may wish to change in the webpack config is to specify the 'production' directive:
+The ... is the Javascript spread operator. It just expands the iterable variables that reference each plugin into a series of individual object references.
+
+## Webpack configuration
 
 in webpack/webpack.config.js, just before the last closing brace of the config array:
 
@@ -70,13 +72,6 @@ mode: 'production',
 This can be changed to 'development' to get a non-minified version for debugging and development purposes.
 
 'production' will minify the compiled application and optimize it for download by the browser.
-
-## Compile with Webpack
-
-At this point you can resume following the instructions in mirador-integration.
-```bash
-$ npm run webpack
-```
 
 ### Webpack application splitting
 
@@ -123,9 +118,10 @@ npm run webpack
 
 The output file, called ```main.js``` will be in ```webpack/dist/```
 
+Drop this in to your Drupal installation at web/libraries/mirador/dist.
+
 ## Altering the Drupal libraries definitions 
 
-
-However, since we want to support an out-of-the-box experience for users who don't need to compile their own Mirador application, we must take advantage of the alter hook.
+Since we want to support an out-of-the-box experience for users who don't need to compile their own Mirador application, we must take advantage of the alter hook.
 
 This way we can let the site builder specify whether to use a local or remote version of Mirador.
